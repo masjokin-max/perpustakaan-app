@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Akun - Perpustakaan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="auth-split">
+    <aside class="auth-brand-panel">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span>Perpustakaan</span>
+      </div>
+
+      <div class="auth-hero">
+        <h2>Satu akun untuk semua koleksi.</h2>
+        <p>Daftar dengan NIM atau ID anggota untuk mulai meminjam buku.</p>
+      </div>
+
+      <ol class="auth-steps">
+        <li>1. Isi data diri</li>
+        <li>2. Masuk dengan email dan password</li>
+        <li>3. Cari buku, lalu klik Pinjam</li>
+      </ol>
+    </aside>
+
+    <main class="auth-form-panel">
+      <form class="auth-card" id="registerForm">
+        <h1>Daftar Akun</h1>
+        <p class="sub">Buat akun untuk mulai meminjam buku</p>
+
+        <label for="name">Nama lengkap</label>
+        <input type="text" id="name" placeholder="Nama sesuai KTM" required>
+
+        <label for="nim">NIM / ID anggota</label>
+        <input type="text" id="nim" placeholder="Contoh: 1301220001" required>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="nama@email.com" required>
+
+        <div class="form-row">
+          <div>
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Min. 8 karakter" minlength="8" required>
+          </div>
+          <div>
+            <label for="confirm">Konfirmasi</label>
+            <input type="password" id="confirm" placeholder="Ulangi password" minlength="8" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Daftar</button>
+        <p class="switch">Sudah punya akun? <a href="login.html">Masuk</a></p>
+        <p class="switch" style="margin-top:8px"><a href="anggota.html">Lihat Daftar Anggota Kelompok</a></p>
+      </form>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script>
+    if (getUser()) window.location.href = 'dashboard.html';
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm').value;
+
+      if (password.length < 8) {
+        return toast('Password minimal 8 karakter', 'error');
+      }
+      if (password !== confirm) {
+        return toast('Konfirmasi password tidak sama', 'error');
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      try {
+        await api('/register', 'POST', {
+          name: document.getElementById('name').value.trim(),
+          nim: document.getElementById('nim').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          password
+        });
+        setPendingToast('Registrasi berhasil, silakan masuk');
+        window.location.href = 'login.html';
+      } catch (err) {
+        toast(err.message, 'error');
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

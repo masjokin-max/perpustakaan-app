@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Buku - Perpustakaan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="navbar"></nav>
+  <main class="container">
+    <a href="dashboard.html" class="back-link">&larr; Kembali ke katalog</a>
+    <div class="detail" id="detail"></div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script>
+    const user = requireLogin();
+    if (user) renderNavbar('book');
+
+    const bookId = new URLSearchParams(window.location.search).get('id');
+
+    async function loadBook() {
+      if (!bookId) {
+        window.location.href = 'dashboard.html';
+        return;
+      }
+      try {
+        const b = await api('/books/' + encodeURIComponent(bookId));
+        document.title = b.title + ' - Perpustakaan';
+        document.getElementById('detail').innerHTML = `
+          <div class="cover" style="background:${escapeHtml(b.coverColor || '#1E40AF')}">${escapeHtml(b.title[0])}</div>
+          <div class="info">
+            <span class="badge ${b.stock > 0 ? 'badge-success' : 'badge-muted'}">
+              ${b.stock > 0 ? 'Tersedia (' + b.stock + ')' : 'Stok habis'}
+            </span>
+            <h1>${escapeHtml(b.title)}</h1>
+            <span class="author">${escapeHtml(b.author)}</span>
+            <p class="description">${escapeHtml(b.description)}</p>
+
+            <div class="meta-grid">
+              <div class="meta-box">
+                <div class="meta-label">Kategori</div>
+                <div class="meta-value">${escapeHtml(b.category)}</div>
+              </div>
+              <div class="meta-box">
+                <div class="meta-label">Tahun</div>
+                <div class="meta-value">${escapeHtml(b.year)}</div>
+              </div>
+              <div class="meta-box">
+                <div class="meta-label">Stok</div>
+                <div class="meta-value">${b.stock} buku</div>
+              </div>
+              <div class="meta-box meta-amber">
+                <div class="meta-label">Lama pinjam</div>
+                <div class="meta-value">${APP_CONFIG.LOAN_DAYS} hari</div>
+              </div>
+            </div>
+
+            <div class="detail-actions">
+              <button class="btn btn-primary" id="borrowBtn" ${b.stock < 1 ? 'disabled' : ''}>Pinjam Buku</button>
+              <a href="dashboard.html" class="btn btn-outline">Batal</a>
+            </div>
+          </div>`;
+        document.getElementById('borrowBtn').addEventListener('click', borrow);
+      } catch (err) {
+        toast(err.message, 'error');
+        document.getElementById('detail').innerHTML = '<p class="page-sub">Buku tidak ditemukan.</p>';
+      }
+    }
+
+    async function borrow() {
+      const btn = document.getElementById('borrowBtn');
+      btn.disabled = true;
+      try {
+        await api('/loans', 'POST', { userId: user.id, bookId: Number(bookId) });
+        setPendingToast('Buku berhasil dipinjam');
+        window.location.href = 'loans.html';
+      } catch (err) {
+        toast(err.message, 'error');
+        btn.disabled = false;
+      }
+    }
+
+    if (user) loadBook();
+  </script>
+</body>
+</html>

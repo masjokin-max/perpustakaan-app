@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Anggota - Perpustakaan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="navbar"></nav>
+  <main class="container">
+    <section class="group-banner">
+      <div>
+        <h1>Daftar Anggota Kelompok 02</h1>
+        <p>CAK3EAB3 Komputasi Awan dan Terdistribusi &middot; Kelas BS1IF-48-PJJ-02 &middot; Universitas Telkom</p>
+      </div>
+      <span class="pill-amber">4 Anggota</span>
+    </section>
+
+    <section class="member-grid" id="memberGrid"></section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script>
+    renderNavbar('anggota');
+
+    const members = [
+      { name: 'Azzam Rafi Zafran', nim: '103042400032', color: '#1E40AF' },
+      { name: 'Joko Indaryanto', nim: '103042400054', color: '#0F766E' },
+      { name: 'Chiqa Maharani', nim: '103042400038', color: '#B45309' },
+      { name: 'Yuliana Mutia', nim: '103042400041', color: '#7C3AED' }
+    ];
+
+    function getInitials(name) {
+      return name
+        .split(' ')
+        .slice(0, 2)
+        .map(part => part[0])
+        .join('')
+        .toUpperCase();
+    }
+
+    document.getElementById('memberGrid').innerHTML = members.map(m => `
+      <article class="member-card">
+        <div class="member-avatar" style="background:${m.color}">${getInitials(m.name)}</div>
+        <div class="member-info">
+          <h3>${escapeHtml(m.name)}</h3>
+          <span class="member-nim">NIM: ${escapeHtml(m.nim)}</span>
+        </div>
+      </article>
+    `).join('');
+  </script>
+</body>
+</html>

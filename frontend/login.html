@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk - Perpustakaan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="auth-split">
+    <aside class="auth-brand-panel">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span>Perpustakaan</span>
+      </div>
+
+      <div class="auth-hero">
+        <h2>Pinjam buku kampus tanpa antre.</h2>
+        <p>Cari judul, pinjam dalam satu klik, dan pantau tanggal jatuh tempo dari mana saja.</p>
+      </div>
+
+      <div class="auth-footer-note">
+        <span class="pill-amber">Lama pinjam 7 hari</span>
+        <span>Kembalikan sebelum jatuh tempo</span>
+      </div>
+    </aside>
+
+    <main class="auth-form-panel">
+      <form class="auth-card" id="loginForm">
+        <h1>Masuk</h1>
+        <p class="sub">Selamat datang kembali di Perpustakaan</p>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="nama@email.com" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Masukkan password" required>
+
+        <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Masuk</button>
+        <p class="switch">Belum punya akun? <a href="register.html">Daftar</a></p>
+        <p class="switch" style="margin-top:8px"><a href="anggota.html">Lihat Daftar Anggota Kelompok</a></p>
+      </form>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script>
+    if (getUser()) window.location.href = 'dashboard.html';
+    showPendingToast();
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      try {
+        const user = await api('/login', 'POST', {
+          email: document.getElementById('email').value.trim(),
+          password: document.getElementById('password').value
+        });
+        localStorage.setItem('user', JSON.stringify(user));
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        toast(err.message, 'error');
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

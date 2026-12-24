@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pinjaman Saya - Perpustakaan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="navbar"></nav>
+  <main class="container">
+    <div class="page-header">
+      <h1>Pinjaman Saya</h1>
+      <p class="page-sub">Kembalikan buku sebelum tanggal jatuh tempo agar tidak kena denda.</p>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Judul Buku</th>
+            <th>Tanggal Pinjam</th>
+            <th>Jatuh Tempo</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="loanRows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script>
+    const user = requireLogin();
+    if (user) {
+      renderNavbar('loans');
+      showPendingToast();
+    }
+
+    function getLoanBadge(loan) {
+      if (loan.status === 'Dikembalikan') {
+        return '<span class="badge badge-success">Dikembalikan</span>';
+      }
+      const days = getDaysUntil(loan.dueDate);
+      if (days < 0) {
+        return `<span class="badge badge-danger">Terlambat ${Math.abs(days)} hari</span>`;
+      }
+      if (days === 0) {
+        return '<span class="badge badge-warning">Jatuh tempo hari ini</span>';
+      }
+      if (days === 1) {
+        return '<span class="badge badge-warning">Jatuh tempo besok</span>';
+      }
+      if (days === 2) {
+        return '<span class="badge badge-warning">Jatuh tempo 2 hari</span>';
+      }
+      return '<span class="badge badge-warning">Dipinjam</span>';
+    }
+
+    async function loadLoans() {
+      try {
+        const loans = await api('/loans?userId=' + user.id);
+        document.getElementById('loanRows').innerHTML = loans.map(l => `
+          <tr>
+            <td class="book-col">${escapeHtml(l.book ? l.book.title : 'Buku #' + l.bookId)}</td>
+            <td>${formatDate(l.borrowDate)}</td>
+            <td>${formatDate(l.dueDate)}</td>
+            <td>${getLoanBadge(l)}</td>
+            <td>${l.status === 'Dipinjam'
+              ? `<button class="btn btn-danger btn-sm" onclick="returnBook(${l.id})">Kembalikan</button>`
+              : '-'}</td>
+          </tr>`).join('') || '<tr><td colspan="5" class="empty-state">Belum ada pinjaman buku.</td></tr>';
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    }
+
+    async function returnBook(id) {
+      try {
+        await api('/loans/' + id + '/return', 'POST');
+        toast('Buku berhasil dikembalikan');
+        loadLoans();
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    }
+
+    if (user) loadLoans();
+  </script>
+</body>
+</html>

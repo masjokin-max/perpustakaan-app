@@ -1,0 +1,66 @@
+{
+  "users": [],
+  "books": [
+    {
+      "id": 1,
+      "title": "Laskar Pelangi",
+      "author": "Andrea Hirata",
+      "year": 2005,
+      "category": "Novel",
+      "stock": 3,
+      "coverColor": "#1E40AF",
+      "description": "Kisah sepuluh anak di Belitung yang berjuang untuk tetap bersekolah."
+    },
+    {
+      "id": 2,
+      "title": "Bumi Manusia",
+      "author": "Pramoedya Ananta Toer",
+      "year": 1980,
+      "category": "Novel",
+      "stock": 2,
+      "coverColor": "#B45309",
+      "description": "Kisah Minke, pemuda pribumi di masa kolonial Hindia Belanda."
+    },
+    {
+      "id": 3,
+      "title": "Cloud Computing: Concepts, Technology & Architecture",
+      "author": "Thomas Erl",
+      "year": 2013,
+      "category": "Teknologi",
+      "stock": 4,
+      "coverColor": "#0F766E",
+      "description": "Konsep dasar, mekanisme, dan arsitektur komputasi awan."
+    },
+    {
+      "id": 4,
+      "title": "Distributed Systems",
+      "author": "M. van Steen & A. S. Tanenbaum",
+      "year": 2023,
+      "category": "Teknologi",
+      "stock": 2,
+      "coverColor": "#1E3A5F",
+      "description": "Prinsip dan paradigma sistem terdistribusi, edisi ke-4."
+    },
+    {
+      "id": 5,
+      "title": "Clean Code",
+      "author": "Robert C. Martin",
+      "year": 2008,
+      "category": "Teknologi",
+      "stock": 1,
+      "coverColor": "#334155",
+      "description": "Panduan menulis kode yang mudah dibaca dan dirawat."
+    },
+    {
+      "id": 6,
+      "title": "Filosofi Teras",
+      "author": "Henry Manampiring",
+      "year": 2018,
+      "category": "Pengembangan Diri",
+      "stock": 0,
+      "coverColor": "#7C3AED",
+      "description": "Pengenalan filsafat Stoa untuk kehidupan sehari-hari."
+    }
+  ],
+  "loans": []
+}

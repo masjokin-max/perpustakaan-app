@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Perpustakaan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="navbar"></nav>
+  <main class="container">
+    <div class="page-header">
+      <h1 id="hello">Halo!</h1>
+      <p class="page-sub" id="dueSummary">Memuat ringkasan pinjaman...</p>
+    </div>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="value" id="statBorrowed">0</div>
+        <div class="label">Sedang dipinjam</div>
+      </div>
+      <div class="stat-card stat-warning">
+        <div class="value" id="statDue">0</div>
+        <div class="label">Jatuh tempo &le; 2 hari</div>
+      </div>
+      <div class="stat-card">
+        <div class="value" id="statReturned">0</div>
+        <div class="label">Sudah dikembalikan</div>
+      </div>
+    </section>
+
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" class="search-bar" id="search" placeholder="Cari judul atau penulis...">
+    </div>
+
+    <div class="catalog-header">
+      <h3>Katalog Buku</h3>
+      <div class="filter-pills" id="categoryFilters">
+        <button class="filter-pill active" data-category="Semua">Semua</button>
+        <button class="filter-pill" data-category="Novel">Novel</button>
+        <button class="filter-pill" data-category="Teknologi">Teknologi</button>
+        <button class="filter-pill" data-category="Pengembangan Diri">Pengembangan Diri</button>
+      </div>
+    </div>
+
+    <div class="book-grid" id="books"></div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script>
+    const user = requireLogin();
+    if (user) {
+      renderNavbar('dashboard');
+      document.getElementById('hello').textContent = 'Halo, ' + user.name + '!';
+    }
+
+    let currentCategory = 'Semua';
+    let currentQuery = '';
+
+    async function loadStats() {
+      try {
+        const loans = await api('/loans?userId=' + user.id);
+        const active = loans.filter(l => l.status === 'Dipinjam');
+        const soon = active.filter(l => getDaysUntil(l.dueDate) <= 2);
+
+        document.getElementById('statBorrowed').textContent = active.length;
+        document.getElementById('statDue').textContent = soon.length;
+        document.getElementById('statReturned').textContent = loans.length - active.length;
+
+        const summaryEl = document.getElementById('dueSummary');
+        if (soon.length > 0) {
+          summaryEl.textContent = `Ada ${soon.length} buku yang jatuh tempo dalam 2 hari.`;
+        } else if (active.length > 0) {
+          summaryEl.textContent = `Kamu sedang meminjam ${active.length} buku. Semua masih aman dari jatuh tempo.`;
+        } else {
+          summaryEl.textContent = 'Belum ada buku yang sedang dipinjam. Pilih buku di katalog untuk mulai meminjam.';
+        }
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    }
+
+    async function loadBooks() {
+      try {
+        const params = new URLSearchParams();
+        if (currentQuery) params.set('q', currentQuery);
+        if (currentCategory && currentCategory !== 'Semua') params.set('category', currentCategory);
+
+        const books = await api('/books?' + params.toString());
+        document.getElementById('books').innerHTML = books.map(b => `
+          <a class="book-card" href="book.html?id=${b.id}">
+            <div class="cover" style="background:${escapeHtml(b.coverColor || '#1E40AF')}">${escapeHtml(b.title[0])}</div>
+            <div class="book-title">${escapeHtml(b.title)}</div>
+            <span class="author">${escapeHtml(b.author)}</span>
+            <span class="badge ${b.stock > 0 ? 'badge-success' : 'badge-muted'}">
+              ${b.stock > 0 ? 'Tersedia (' + b.stock + ')' : 'Stok habis'}
+            </span>
+          </a>`).join('') || '<p class="page-sub">Buku tidak ditemukan.</p>';
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    }
+
+    document.getElementById('search').addEventListener('input', (e) => {
+      currentQuery = e.target.value.trim();
+      loadBooks();
+    });
+
+    document.getElementById('categoryFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-pill');
+      if (!btn) return;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      currentCategory = btn.dataset.category;
+      loadBooks();
+    });
+
+    if (user) {
+      loadStats();
+      loadBooks();
+    }
+  </script>
+</body>
+</html>
